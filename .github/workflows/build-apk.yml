@@ -1,4 +1,19 @@
-name: Build Debug APK
+    name: Build Debug APK
+        run: |
+          set -o pipefail
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
+          else
+            gradle assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
+          fi
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "=== FIN DU LOG GRADLE ==="
+            tail -n 40 build.log || true
+            exit $EXIT_CODE
+          fi
+
 
 on:
   push:
